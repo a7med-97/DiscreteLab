@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiscreteLab – Discrete Structures Toolkit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E0B42A'/%3E%3Ctext x='16' y='21' font-size='11' font-weight='800' text-anchor='middle' fill='%230B2545' font-family='Arial'%3EHUE%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0B2545; --navy2:#13315C; --gold:#E0B42A; --gold-soft:#FBF3D9;
+  --bg:#F3F5F9; --card:#FFFFFF; --ink:#1D2433; --muted:#64708A; --line:#E2E7EF;
+  --good:#1E9E6A; --good-soft:#E3F6EE; --bad:#D64545; --bad-soft:#FBE7E7;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 4px 14px rgba(16,24,40,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+/* ---------- sidebar ---------- */
+aside{background:var(--navy);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 6px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .logo{width:42px;height:42px;border-radius:10px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:15px;letter-spacing:.5px}
+.brand b{display:block;font-size:17px}
+.brand small{color:#AFC0DA;font-size:11.5px}
+nav{margin-top:16px;display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:#D3DDEC;font-size:14.5px}
+nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+nav button.active{background:var(--gold);color:var(--navy);font-weight:700}
+nav .num{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;background:rgba(255,255,255,.12)}
+nav button.active .num{background:var(--navy);color:var(--gold)}
+.side-foot{margin-top:auto;font-size:11.5px;color:#9FB1CC;line-height:1.5;padding:0 6px}
+.side-foot b{color:var(--gold)}
+/* ---------- main ---------- */
+main{padding:26px 34px 40px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px;gap:16px}
+.top h1{margin:0;font-size:26px;color:var(--navy)}
+.top p{margin:4px 0 0;color:var(--muted)}
+.chip{display:inline-block;background:var(--gold-soft);color:#7A5B00;border:1px solid #F0DA94;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.page{display:none}
+.page.show{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;border:1px solid var(--line);min-width:0}
+.card h3{margin:0 0 12px;font-size:15.5px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h3 .tag{font-size:11px;font-weight:600;color:var(--muted);background:var(--bg);border-radius:6px;padding:2px 7px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 5px}
+input,textarea{width:100%;padding:10px 12px;border:1px solid #CCD5E3;border-radius:10px;font:inherit;font-size:14.5px;background:#FBFCFE;color:var(--ink)}
+textarea{resize:vertical;min-height:150px;font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;line-height:1.55}
+input:focus,textarea:focus{outline:2px solid #BFD0F0;border-color:#7E9BD0}
+.mono{font-family:Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600;font-size:14px}
+.btn:hover{background:var(--navy2)}
+.btn.ghost{background:transparent;color:var(--navy);border:1px solid #C9D3E3}
+.btn.ghost:hover{background:#EEF2F8}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.err{background:var(--bad-soft);color:#8E2424;border:1px solid #F2C2C2;padding:10px 14px;border-radius:10px;margin-top:12px;display:none}
+.note{background:var(--gold-soft);border:1px solid #F0DA94;color:#6B5000;padding:8px 12px;border-radius:10px;font-size:13px;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--navy);color:#fff;text-align:left;padding:9px 10px;font-weight:600;font-size:13px}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#F8FAFC}
+.sym{font-weight:700;color:var(--navy);white-space:nowrap}
+.val{font-family:Consolas,"Cascadia Mono","DejaVu Sans Mono",monospace;font-size:13.5px}
+.yes,.no{display:inline-block;font-weight:700;font-size:12px;border-radius:6px;padding:2px 9px}
+.yes{background:var(--good-soft);color:var(--good)}
+.no{background:var(--bad-soft);color:var(--bad)}
+.T{color:var(--good);font-weight:700}.F{color:var(--bad);font-weight:700}
+.tt td,.tt th{text-align:center}
+.tt td.out{background:#EEF3FB !important;font-weight:700}
+.big-result{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;margin-bottom:12px}
+.big-result .k{font-size:22px;font-weight:800}
+.big-result.good{background:var(--good-soft);color:var(--good)}
+.big-result.bad{background:var(--bad-soft);color:var(--bad)}
+.big-result.mid{background:var(--gold-soft);color:#8A6500}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:#EEF2F8;border-radius:7px;padding:3px 8px;font-family:Consolas,"Cascadia Mono",monospace;font-size:12.5px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.stat .n{font-size:26px;font-weight:800;color:var(--navy)}
+.stat .l{font-size:12.5px;color:var(--muted)}
+.matrix{border-collapse:separate;border-spacing:4px;width:auto}
+.matrix td,.matrix th{width:40px;height:36px;text-align:center;vertical-align:middle;border-radius:8px;padding:0;border:none;font-weight:700}
+.matrix th{background:transparent;color:var(--navy)}
+.matrix td{background:#F1F4F9 !important;color:#A3AEC2}
+.matrix td.on{background:var(--navy) !important;color:var(--gold)}
+.matrix td.diag{outline:2px dashed #C8D2E3;outline-offset:-3px}
+.switch{display:inline-flex;background:#EEF2F8;border-radius:10px;padding:3px}
+.switch button{all:unset;cursor:pointer;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.switch button.on{background:#fff;color:var(--navy);box-shadow:var(--shadow)}
+svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.slot{border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:#fff}
+.slot .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.slot .h b{font-size:15px}
+.slot .time{font-size:12.5px;color:var(--muted)}
+.course{display:inline-block;margin:3px 4px 0 0;padding:5px 10px;border-radius:8px;font-weight:600;font-size:13.5px;color:#fff}
+.hero{background:linear-gradient(120deg,var(--navy),#1C4277);color:#fff;border-radius:18px;padding:28px 30px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.hero h2{margin:0 0 6px;font-size:28px}
+.hero p{margin:0;color:#D2DDEE;max-width:640px;line-height:1.55}
+.hero .badge{background:var(--gold);color:var(--navy);font-weight:800;border-radius:14px;padding:14px 18px;font-size:22px;letter-spacing:2px}
+.mod{cursor:pointer;transition:transform .15s,box-shadow .15s}
+.mod:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(16,24,40,.10)}
+.mod .ic{width:42px;height:42px;border-radius:11px;background:var(--gold-soft);display:grid;place-items:center;margin-bottom:10px}
+.mod p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.team td:nth-child(1){font-weight:600}
+.lead{background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px}
+.step-row{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.step-row .s{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.step-row .s b{color:var(--navy)}
+.step-row .s small{display:block;color:var(--muted);margin-top:3px}
+.step-row .s .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;margin-right:6px}
+@media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.g2,.g3,.g4{grid-template-columns:1fr}main{padding:18px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand"><div class="logo">HUE</div><div><b>DiscreteLab</b><small>Discrete Structures Toolkit</small></div></div>
+  <nav id="nav">
+    <button data-p="home" class="active"><span class="num">⌂</span>Home</button>
+    <button data-p="sets"><span class="num">1</span>Set Operations</button>
+    <button data-p="logic"><span class="num">2</span>Boolean Logic</button>
+    <button data-p="rel"><span class="num">3</span>Relations</button>
+    <button data-p="graph"><span class="num">4</span>Graph Coloring</button>
+    <button data-p="sched"><span class="num">5</span>Exam Scheduler</button>
+  </nav>
+  <div class="side-foot">Horus University – Egypt<br>Faculty of Artificial Intelligence<br>Team Leader: <b>Ahmed Abdelbaky</b></div>
+</aside>
+
+<main>
+<!-- ======================= HOME ======================= -->
+<section class="page show" id="home">
+  <div class="hero">
+    <div><span class="chip">Discrete Structures · Applied Project</span>
+      <h2 style="margin-top:10px">DiscreteLab</h2>
+      <p>A Discrete Structures toolkit with a Smart Exam Scheduler. Four modules show Sets, Logic, Relations and Graph Coloring step by step, and the scheduler uses all four together to build a conflict-free exam timetable.</p></div>
+    <div class="badge">HUE</div>
+  </div>
+  <div class="grid g4" style="margin-top:18px">
+    <div class="card mod" data-go="sets"><div class="ic"><svg width="26" height="20" viewBox="0 0 26 20"><circle cx="9" cy="10" r="8" fill="none" stroke="#0B2545" stroke-width="2"/><circle cx="17" cy="10" r="8" fill="none" stroke="#0B2545" stroke-width="2"/><path d="M13 3.5a8 8 0 0 1 0 13a8 8 0 0 1 0-13z" fill="#E0B42A"/></svg></div><h3>1 · Set Operations</h3><p>Union, intersection, difference, complement, power set, with a live Venn diagram.</p></div>
+    <div class="card mod" data-go="logic"><div class="ic"><b style="color:#0B2545">p→q</b></div><h3>2 · Boolean Logic</h3><p>Truth tables, tautology check, DNF / CNF and logical equivalence.</p></div>
+    <div class="card mod" data-go="rel"><div class="ic"><b style="color:#0B2545">aRb</b></div><h3>3 · Relations</h3><p>Relation matrix, all six properties, equivalence classes and Warshall closure.</p></div>
+    <div class="card mod" data-go="graph"><div class="ic"><svg width="24" height="22" viewBox="0 0 24 22"><path d="M4 4L20 4L12 18Z" fill="none" stroke="#0B2545" stroke-width="1.6"/><circle cx="4" cy="4" r="3.4" fill="#D64545"/><circle cx="20" cy="4" r="3.4" fill="#1E9E6A"/><circle cx="12" cy="18" r="3.4" fill="#2F6FD6"/></svg></div><h3>4 · Graph Coloring</h3><p>Degrees, Handshaking lemma, Welsh–Powell and the exact chromatic number χ(G).</p></div>
+  </div>
+  <div class="card mod" data-go="sched" style="margin-top:16px;border-left:5px solid var(--gold)">
+    <h3>5 · Smart Exam Scheduler <span class="tag">uses all 4 concepts</span></h3>
+    <div class="step-row">
+      <div class="s"><span class="n">1</span><b>Sets</b><small>course = set of its students</small></div>
+      <div class="s"><span class="n">2</span><b>Relations</b><small>conflict if X ∩ Y ≠ ∅</small></div>
+      <div class="s"><span class="n">3</span><b>Graph Coloring</b><small>colour = exam slot, χ(G) = min slots</small></div>
+      <div class="s"><span class="n">4</span><b>Logic</b><small>conflict(x,y) → slot(x) ≠ slot(y)</small></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Team</h3>
+    <table class="team"><tr><th>Name</th><th>Student ID</th><th>Program</th><th>Part</th></tr>
+      <tr><td>Ahmed Abdelbaky Ibrahim Abdelrahim<span class="lead">LEADER</span></td><td class="val">82611148</td><td>Cyber Security</td><td>Interface (app.py) + Exam Scheduler</td></tr>
+      <tr><td>Mohanad Abdelaziz Mohamed Abozeid</td><td class="val">8261864</td><td>Cyber Security</td><td>Set Operations</td></tr>
+      <tr><td>Eslam Akram Khalil</td><td class="val">8261684</td><td>Cyber Security</td><td>Boolean Logic</td></tr>
+      <tr><td>Ibrahim Gaber Ibrahim Eleissawy</td><td class="val">82611158</td><td>Cyber Security</td><td>Relations</td></tr>
+      <tr><td>Nour Eldin Ahmed Galal</td><td class="val">82611150</td><td>Data Science</td><td>Graph Coloring</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ======================= SETS ======================= -->
+<section class="page" id="sets">
+  <div class="top"><div><h1>Set Operations</h1><p>Enter elements separated by commas.</p></div><span class="chip">Module 1</span></div>
+  <div class="grid" style="grid-template-columns:330px 1fr">
+    <div class="card"><h3>Input</h3>
+      <label>Universal set U</label><input id="sU" value="1,2,3,4,5,6,7,8,9,10">
+      <label>Set A</label><input id="sA" value="1,2,3,4,5">
+      <label>Set B</label><input id="sB" value="4,5,6,7">
+      <div class="actions"><button class="btn" onclick="runSets()">Calculate</button><button class="btn ghost" onclick="demo('sets')">Demo</button></div>
+      <div class="err" id="sErr"></div>
+    </div>
+    <div class="card"><h3>Venn diagram</h3><div id="sVenn"></div></div>
+  </div>
+  <div id="sOut" class="grid g2" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= LOGIC ======================= -->
+<section class="page" id="logic">
+  <div class="top"><div><h1>Boolean Logic</h1><p>Operators:  ~ NOT &nbsp; &amp; AND &nbsp; | OR &nbsp; ^ XOR &nbsp; -&gt; IMPLIES &nbsp; &lt;-&gt; IFF</p></div><span class="chip">Module 2</span></div>
+  <div class="grid" style="grid-template-columns:330px 1fr">
+    <div class="card"><h3>Input</h3>
+      <label>Logical expression</label><input id="lE" class="mono" value="(p -> q) & p -> q">
+      <label>Equivalence test – expression 1</label><input id="lE1" class="mono" value="~(p & q)">
+      <label>Equivalence test – expression 2</label><input id="lE2" class="mono" value="~p | ~q">
+      <div class="actions"><button class="btn" onclick="runLogic()">Calculate</button><button class="btn ghost" onclick="demo('logic')">Demo</button></div>
+      <div class="hint">Try: p &amp; ~p &nbsp;·&nbsp; p | q -&gt; r &nbsp;·&nbsp; p -&gt; q vs ~q -&gt; ~p</div>
+      <div class="err" id="lErr"></div>
+    </div>
+    <div class="card"><h3>Truth table</h3><div id="lTT"></div></div>
+  </div>
+  <div id="lOut" class="grid g2" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= RELATIONS ======================= -->
+<section class="page" id="rel">
+  <div class="top"><div><h1>Relations</h1><p>A relation R on A is a set of ordered pairs. Format: (1,2) (2,3) &nbsp;or&nbsp; 1-2, 2-3</p></div><span class="chip">Module 3</span></div>
+  <div class="grid" style="grid-template-columns:330px 1fr">
+    <div class="card"><h3>Input</h3>
+      <label>Set A</label><input id="rA" value="1,2,3,4">
+      <label>Relation R</label><textarea id="rR" style="min-height:90px">(1,1) (2,2) (3,3) (4,4) (1,2) (2,1) (3,4) (4,3)</textarea>
+      <div class="actions"><button class="btn" onclick="runRel()">Calculate</button><button class="btn ghost" onclick="demo('rel')">Equivalence demo</button><button class="btn ghost" onclick="demo('rel2')">Closure demo</button></div>
+      <div class="err" id="rErr"></div>
+    </div>
+    <div class="card"><h3>Matrix M<sub>R</sub> <span class="tag">dashed = diagonal</span></h3><div id="rM"></div></div>
+  </div>
+  <div id="rOut" class="grid g2" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= GRAPH ======================= -->
+<section class="page" id="graph">
+  <div class="top"><div><h1>Graph Coloring</h1><p>Adjacent vertices must get different colours. Edges format: A-B, B-C</p></div><span class="chip">Module 4</span></div>
+  <div class="grid" style="grid-template-columns:330px 1fr">
+    <div class="card"><h3>Input</h3>
+      <label>Vertices</label><input id="gV" value="A,B,C,D,E,F">
+      <label>Edges</label><textarea id="gE" style="min-height:90px">A-B, A-C, B-C, B-D, C-D, D-E, E-F, C-E</textarea>
+      <div class="actions"><button class="btn" onclick="runGraph()">Color the graph</button><button class="btn ghost" onclick="demo('graph')">Demo</button><button class="btn ghost" onclick="demo('cycle')">Odd cycle</button></div>
+      <div class="err" id="gErr"></div>
+      <div id="gStats" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h3 style="justify-content:space-between">Colored graph <span class="switch" id="gSwitch"><button class="on" data-m="greedy">Welsh–Powell</button><button data-m="optimal">Optimal χ(G)</button></span></h3><div id="gSvg"></div><div class="legend" id="gLegend"></div></div>
+  </div>
+  <div id="gOut" class="grid g2" style="margin-top:16px"></div>
+</section>
+
+<!-- ======================= SCHEDULER ======================= -->
+<section class="page" id="sched">
+  <div class="top"><div><h1>Smart Exam Scheduler</h1><p>One course per line:&nbsp; <span class="mono">Course: student1, student2, ...</span></p></div><span class="chip">Module 5 · all concepts</span></div>
+  <div class="grid" style="grid-template-columns:380px 1fr">
+    <div class="card"><h3>Courses and students</h3>
+      <textarea id="cIn" style="min-height:190px"></textarea>
+      <div class="actions"><button class="btn" onclick="runSched()">Build timetable</button><button class="btn ghost" onclick="demo('sched')">Demo</button></div>
+      <div class="err" id="cErr"></div>
+    </div>
+    <div class="card"><h3>Conflict graph <span class="tag">edge = shared student · colour = slot</span></h3><div id="cSvg"></div></div>
+  </div>
+  <div id="cOut" style="margin-top:16px"></div>
+</section>
+</main>
+</div>
+
+<script>
+const PALETTE = ["#D64545","#1E9E6A","#2F6FD6","#E0B42A","#EE7A2F","#8A55D6","#E064A8","#8B5E3C","#7A869A","#1FB5C9","#5E6B7F","#222B3A"];
+const DEMOS = {
+  sets:{sU:"1,2,3,4,5,6,7,8,9,10",sA:"1,2,3,4,5",sB:"4,5,6,7"},
+  logic:{lE:"(p -> q) & p -> q",lE1:"~(p & q)",lE2:"~p | ~q"},
+  rel:{rA:"1,2,3,4",rR:"(1,1) (2,2) (3,3) (4,4) (1,2) (2,1) (3,4) (4,3)"},
+  rel2:{rA:"1,2,3",rR:"(1,2) (2,3)"},
+  graph:{gV:"A,B,C,D,E,F",gE:"A-B, A-C, B-C, B-D, C-D, D-E, E-F, C-E"},
+  cycle:{gV:"A,B,C,D,E",gE:"A-B, B-C, C-D, D-E, E-A"},
+  sched:{cIn:"Math: Ahmed, Mohanad, Eslam, Sara\nPhysics: Ahmed, Ibrahim, Mona\nProgramming: Mohanad, Nour, Mona\nEnglish: Eslam, Ibrahim, Omar\nDiscrete: Nour, Sara, Omar\nArabic: Laila, Youssef"}
+};
+const RUN = {sets:()=>runSets(),logic:()=>runLogic(),rel:()=>runRel(),rel2:()=>runRel(),graph:()=>runGraph(),cycle:()=>runGraph(),sched:()=>runSched()};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const yn = b => b ? '<span class="yes">YES</span>' : '<span class="no">NO</span>';
+const tf = b => b ? '<span class="T">T</span>' : '<span class="F">F</span>';
+const setTxt = a => a.length ? "{" + a.join(", ") + "}" : "∅";
+const relTxt = p => p.length ? "{" + p.map(x => "(" + x[0] + "," + x[1] + ")").join(", ") + "}" : "∅";
+
+function demo(k){ for (const [id,v] of Object.entries(DEMOS[k])) $(id).value = v; RUN[k](); }
+
+// ---------- navigation ----------
+function go(p){
+  document.querySelectorAll(".page").forEach(s => s.classList.toggle("show", s.id === p));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("active", b.dataset.p === p));
+  window.scrollTo(0,0); location.hash = p;
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
+document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
+
+async function api(path, body, errId){
+  const box = $(errId); box.style.display = "none";
+  try{
+    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || "Error");
+    return j;
+  }catch(e){
+    box.textContent = "⚠ " + (e.message === "Failed to fetch" ? "Cannot reach DiscreteLab. Is app.py still running?" : e.message);
+    box.style.display = "block"; return null;
+  }
+}
+
+// ---------- 1. sets ----------
+function venn(v){
+  const W=560,H=300, ca=210, cb=350, cy=160, r=110;
+  const place = (items, cx, maxW) => {
+    const per = Math.max(1, Math.floor(maxW/34)); const rows = Math.ceil(items.length/per) || 1;
+    return items.slice(0,24).map((t,i)=>{ const row=Math.floor(i/per), col=i%per, n=Math.min(per, items.length-row*per);
+      const x = cx + (col-(n-1)/2)*34, y = cy + (row-(rows-1)/2)*26 + 5;
+      return `<text x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="700" fill="#0B2545">${esc(t)}</text>`;}).join("");
+  };
+  const out = v.outside.length ? `<text x="18" y="${H-14}" font-size="13" fill="#64708A">Outside A ∪ B: ${esc(setTxt(v.outside))}</text>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:320px">
+    <rect x="4" y="4" width="${W-8}" height="${H-8}" rx="14" fill="#F8FAFC" stroke="#CCD5E3"/>
+    <text x="18" y="28" font-size="14" font-weight="700" fill="#64708A">U</text>
+    <circle cx="${ca}" cy="${cy}" r="${r}" fill="#2F6FD6" fill-opacity=".13" stroke="#2F6FD6" stroke-width="2"/>
+    <circle cx="${cb}" cy="${cy}" r="${r}" fill="#E0B42A" fill-opacity=".18" stroke="#C99A12" stroke-width="2"/>
+    <text x="${ca-80}" y="${cy-r+18}" font-size="16" font-weight="800" fill="#2F6FD6">A</text>
+    <text x="${cb+72}" y="${cy-r+18}" font-size="16" font-weight="800" fill="#B08300">B</text>
+    ${place(v.onlyA, ca-45, 120)}${place(v.both, (ca+cb)/2, 60)}${place(v.onlyB, cb+45, 120)}${out}
+  </svg>`;
+}
+async function runSets(){
+  const d = await api("/api/sets", {U:$("sU").value, A:$("sA").value, B:$("sB").value}, "sErr"); if(!d) return;
+  $("sVenn").innerHTML = venn(d.venn);
+  const ops = d.ops.map(o => `<tr><td class="sym">${o[0]}</td><td>${o[1]}</td><td class="val">${esc(o[2])}</td></tr>`).join("");
+  const chk = d.checks.map(c => `<tr><td>${esc(c[0])}${c[1] ? `<div class="val" style="color:#64708A;font-size:12.5px">${esc(c[1])}</div>` : ""}</td><td style="text-align:right">${c[2]===null ? "" : yn(c[2])}</td></tr>`).join("");
+  $("sOut").innerHTML = `
+    <div class="card"><h3>Operations</h3>${d.note ? `<div class="note">${d.note}</div>` : ""}<table><tr><th>Symbol</th><th>Operation</th><th>Result</th></tr>${ops}</table></div>
+    <div class="card"><h3>Relationships &amp; laws</h3><table><tr><th>Check</th><th style="text-align:right">Result</th></tr>${chk}</table></div>
+    <div class="card"><h3>Cartesian product A × B <span class="tag">|A × B| = ${d.product.formula}</span></h3><div class="pills">${d.product.items.map(x=>`<span class="pill">${esc(x)}</span>`).join("")}${d.product.size>40?'<span class="pill">…</span>':""}</div></div>
+    <div class="card"><h3>Power set P(B) <span class="tag">|P(B)| = ${d.power.formula}</span></h3><div class="pills">${d.power.items.map(x=>`<span class="pill">${esc(x)}</span>`).join("")}${d.power.size>64?'<span class="pill">…</span>':""}</div></div>`;
+}
+
+// ---------- 2. logic ----------
+async function runLogic(){
+  const d = await api("/api/logic", {expr:$("lE").value, e1:$("lE1").value, e2:$("lE2").value}, "lErr"); if(!d) return;
+  $("lTT").innerHTML = `<table class="tt"><tr>${d.vars.map(v=>`<th>${esc(v)}</th>`).join("")}<th>${esc(d.expr)}</th></tr>${
+    d.rows.map(r=>`<tr>${r[0].map(v=>`<td>${tf(v)}</td>`).join("")}<td class="out">${tf(r[1])}</td></tr>`).join("")}</table>`;
+  const cls = d.kind==="TAUTOLOGY" ? "good" : d.kind==="CONTRADICTION" ? "bad" : "mid";
+  const expl = {TAUTOLOGY:"True in every row.", CONTRADICTION:"False in every row.", CONTINGENCY:"True in some rows and false in others."}[d.kind];
+  let eq = "";
+  if (d.equiv){ const e = d.equiv;
+    eq = `<div class="card"><h3>Equivalence test</h3>
+      <div class="big-result ${e.same?"good":"bad"}"><div class="k">${e.same?"EQUIVALENT":"NOT EQUIVALENT"}</div><div class="val">${esc(e.e1)} &nbsp;≡&nbsp; ${esc(e.e2)}</div></div>
+      <table class="tt"><tr>${e.vars.map(v=>`<th>${esc(v)}</th>`).join("")}<th>E1</th><th>E2</th></tr>${e.rows.map(r=>`<tr>${r[0].map(v=>`<td>${tf(v)}</td>`).join("")}<td class="out">${tf(r[1])}</td><td class="out">${tf(r[2])}</td></tr>`).join("")}</table></div>`;
+  }
+  $("lOut").innerHTML = `<div class="card"><h3>Analysis</h3>
+      <div class="big-result ${cls}"><div class="k">${d.kind}</div><div>${expl}</div></div>
+      <table><tr><td>Variables</td><td class="val">${d.vars.join(", ")}</td></tr>
+      <tr><td>Rows = 2<sup>n</sup></td><td class="val">2^${d.vars.length} = ${d.rows.length}</td></tr>
+      <tr><td>True rows</td><td class="val">${d.trueRows}</td></tr>
+      <tr><td>DNF (sum of minterms)</td><td class="val" style="word-break:break-word">${esc(d.dnf)}</td></tr>
+      <tr><td>CNF (product of maxterms)</td><td class="val" style="word-break:break-word">${esc(d.cnf)}</td></tr></table></div>${eq}`;
+}
+
+// ---------- 3. relations ----------
+async function runRel(){
+  const d = await api("/api/relations", {A:$("rA").value, R:$("rR").value}, "rErr"); if(!d) return;
+  $("rM").innerHTML = `<table class="matrix"><tr><th></th>${d.order.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${
+    d.matrix.map((row,i)=>`<tr><th>${esc(d.order[i])}</th>${row.map((v,j)=>`<td class="${v?"on":""} ${i===j?"diag":""}">${v}</td>`).join("")}</tr>`).join("")}</table>
+    <div class="hint">R = ${esc(relTxt(d.pairs))} &nbsp;·&nbsp; |R| = ${d.size} of |A×A| = ${d.total}${d.ignored.length ? ` &nbsp;·&nbsp; ignored (not in A×A): ${esc(relTxt(d.ignored))}` : ""}</div>`;
+  const props = d.props.map(p=>`<tr><td><b>${p[0]}</b></td><td class="val">${esc(p[1])}</td><td style="text-align:right">${yn(p[2])}</td></tr>`).join("");
+  let type = `<div class="big-result ${d.equivalence?"good":"mid"}"><div class="k">${d.equivalence?"Equivalence relation":"Not an equivalence relation"}</div></div>
+    <table><tr><td>Equivalence (reflexive + symmetric + transitive)</td><td style="text-align:right">${yn(d.equivalence)}</td></tr>
+    <tr><td>Partial order (reflexive + antisymmetric + transitive)</td><td style="text-align:right">${yn(d.partialOrder)}</td></tr></table>`;
+  if (d.equivalence) type += `<label>Equivalence classes (a partition of A)</label><div class="pills">${d.classes.map(c=>`<span class="pill" style="background:var(--gold-soft)">${esc(setTxt(c))}</span>`).join("")}</div>`;
+  $("rOut").innerHTML = `<div class="card"><h3>Properties</h3><table><tr><th>Property</th><th>Condition</th><th style="text-align:right">Result</th></tr>${props}</table></div>
+    <div class="card"><h3>Type of relation</h3>${type}</div>
+    <div class="card" style="grid-column:1/-1"><h3>Derived relations</h3><table>
+      <tr><td><b>Inverse R⁻¹</b></td><td class="val">${esc(relTxt(d.inverse))}</td></tr>
+      <tr><td><b>Reflexive closure</b></td><td class="val">${esc(relTxt(d.reflexiveClosure))}</td></tr>
+      <tr><td><b>Symmetric closure</b></td><td class="val">${esc(relTxt(d.symmetricClosure))}</td></tr>
+      <tr><td><b>Transitive closure</b> <span class="tag">Warshall</span></td><td class="val">${esc(relTxt(d.transitiveClosure))}</td></tr></table></div>`;
+}
+
+// ---------- graph drawing ----------
+function drawGraph(g, colouring, opts={}){
+  const vs = g.vertices, n = vs.length, W = opts.w || 560, H = opts.h || 360;
+  const R = Math.min(W,H)/2 - (opts.pad || 48), cx = W/2, cy = H/2 + 4, pos = {};
+  vs.forEach((v,i)=>{ const a = -Math.PI/2 + 2*Math.PI*i/n; pos[v] = [cx + R*Math.cos(a), cy + R*Math.sin(a)]; });
+  const nodeR = opts.nodeR || 22;
+  const edges = g.edges.map(([a,b])=>`<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="#9AA6BC" stroke-width="2"/>`).join("");
+  const nodes = vs.map(v=>{ const c = colouring ? PALETTE[colouring[v] % PALETTE.length] : "#0B2545"; const [x,y] = pos[v];
+    const raw = String(v), fs = Math.max(8.5, Math.min(15, (2*nodeR - 8) / (raw.length * 0.6)));
+    const label = esc(raw.length > 14 ? raw.slice(0,13) + "…" : raw);
+    const ang = Math.atan2(y - cy, x - cx), lx = x + (nodeR + 16) * Math.cos(ang), ly = y + (nodeR + 16) * Math.sin(ang) + 4;
+    return `<g><circle cx="${x}" cy="${y}" r="${nodeR}" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+fs/3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#fff">${label}</text>
+      ${opts.deg ? `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="12" font-weight="600" fill="#64708A">deg ${g.degrees[v]}</text>` : ""}</g>`; }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:${H+20}px">${edges}${nodes}</svg>`;
+}
+function legend(colouring, names){
+  const used = [...new Set(Object.values(colouring))].sort((a,b)=>a-b);
+  return used.map(c=>`<span><i style="background:${PALETTE[c%PALETTE.length]}"></i>${names[c] || "Color "+(c+1)}: ${Object.keys(colouring).filter(v=>colouring[v]===c).join(", ")}</span>`).join("");
+}
+
+// ---------- 4. graph ----------
+let G = null, gMode = "greedy";
+document.querySelectorAll("#gSwitch button").forEach(b => b.onclick = () => { gMode = b.dataset.m;
+  document.querySelectorAll("#gSwitch button").forEach(x => x.classList.toggle("on", x === b)); paintGraph(); });
+function paintGraph(){
+  if(!G) return; const col = gMode === "optimal" && G.optimal ? G.optimal : G.greedy;
+  $("gSvg").innerHTML = drawGraph(G, col, {deg:true}); $("gLegend").innerHTML = legend(col, G.colorNames);
+}
+async function runGraph(){
+  const d = await api("/api/graph", {V:$("gV").value, E:$("gE").value}, "gErr"); if(!d) return; G = d; paintGraph();
+  $("gStats").innerHTML = `<div class="grid g2"><div class="stat"><div class="n">${d.vertices.length}</div><div class="l">vertices |V|</div></div>
+    <div class="stat"><div class="n">${d.handshake.edges}</div><div class="l">edges |E|</div></div>
+    <div class="stat"><div class="n">${d.greedyCount}</div><div class="l">colours (Welsh–Powell)</div></div>
+    <div class="stat" style="border-color:var(--gold)"><div class="n">${d.chi ?? "–"}</div><div class="l">χ(G) exact</div></div></div>`;
+  const degs = d.vertices.map(v=>`<tr><td><b>${esc(v)}</b></td><td class="val">${d.degrees[v]}</td><td class="val">${esc(d.neighbours[v].join(", "))}</td></tr>`).join("");
+  $("gOut").innerHTML = `<div class="card"><h3>Degrees &amp; Handshaking lemma</h3><table><tr><th>Vertex</th><th>deg(v)</th><th>Neighbours</th></tr>${degs}</table>
+      <div class="big-result ${d.handshake.ok?"good":"bad"}" style="margin:12px 0 0"><div class="k">Σ deg(v) = 2|E|</div><div class="val">${d.handshake.sum} = 2 × ${d.handshake.edges} &nbsp; ${yn(d.handshake.ok)}</div></div></div>
+    <div class="card"><h3>Welsh–Powell steps</h3>
+      <label>1. Order vertices by degree (high → low)</label><div class="pills">${d.order.map(v=>`<span class="pill">${esc(v)} (${d.degrees[v]})</span>`).join('<span style="color:#9AA6BC">→</span>')}</div>
+      <label>2. Give each colour to every possible non-adjacent vertex</label><div class="legend">${legend(d.greedy, d.colorNames)}</div>
+      <table style="margin-top:12px"><tr><td>Proper coloring (no edge with the same colour)</td><td style="text-align:right">${yn(d.proper)}</td></tr>
+      <tr><td>Colours used by Welsh–Powell</td><td style="text-align:right"><b>${d.greedyCount}</b></td></tr>
+      <tr><td>Exact chromatic number χ(G) (backtracking)</td><td style="text-align:right"><b>${d.chi ?? "graph too large"}</b></td></tr></table>
+      ${d.chi ? `<div class="big-result ${d.greedyCount===d.chi?"good":"mid"}" style="margin:12px 0 0">${d.greedyCount===d.chi ? "Welsh–Powell found the optimal coloring." : `Greedy used ${d.greedyCount} colours, the optimum is ${d.chi}.`}</div>` : ""}</div>`;
+}
+
+// ---------- 5. scheduler ----------
+async function runSched(){
+  const d = await api("/api/schedule", {courses:$("cIn").value}, "cErr"); if(!d) return;
+  $("cSvg").innerHTML = drawGraph(d.graph, d.slotOf, {nodeR:34, pad:52}) + `<div class="legend">${d.slots.map(s=>`<span><i style="background:${PALETTE[(s.slot-1)%PALETTE.length]}"></i>Slot ${s.slot}</span>`).join("")}</div>`;
+  const conf = d.conflicts.map(c=>`<tr><td><b>${esc(c[0])}</b> ↔ <b>${esc(c[1])}</b></td><td class="val">${esc(c[2].join(", "))}</td></tr>`).join("") || `<tr><td colspan="2">No conflicts – every course can be in the same slot.</td></tr>`;
+  const sets = d.courses.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td class="val">${esc(setTxt(c[1]))}</td></tr>`).join("");
+  const slots = d.slots.map(s=>`<div class="slot" style="border-top:5px solid ${PALETTE[(s.slot-1)%PALETTE.length]}"><div class="h"><b>Slot ${s.slot}</b><span class="time">${s.time}</span></div>${s.courses.map(c=>`<span class="course" style="background:${PALETTE[(s.slot-1)%PALETTE.length]}">${esc(c)}</span>`).join("")}</div>`).join("");
+  $("cOut").innerHTML = `
+    <div class="grid g4" style="margin-bottom:16px">
+      <div class="stat"><div class="n">${d.courses.length}</div><div class="l">courses</div></div>
+      <div class="stat"><div class="n">${d.conflicts.length}</div><div class="l">conflicts (edges)</div></div>
+      <div class="stat" style="border-color:var(--gold)"><div class="n">${d.slots.length}</div><div class="l">exam slots needed = χ(G)</div></div>
+      <div class="stat"><div class="n" style="color:${d.verified?"var(--good)":"var(--bad)"}">${d.verified?"TRUE":"FALSE"}</div><div class="l">no student has 2 exams together</div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><h3>Final exam timetable</h3><div class="grid g3">${slots}</div></div>
+    <div class="grid g3">
+      <div class="card"><h3><span class="tag">Step 1</span> Sets: students of each course</h3><table>${sets}</table></div>
+      <div class="card"><h3><span class="tag">Step 2</span> Relation: conflicts</h3><table><tr><th>Courses</th><th>Shared students (X ∩ Y)</th></tr>${conf}</table>
+        <table style="margin-top:10px"><tr><td>Symmetric</td><td style="text-align:right">${yn(d.symmetric)}</td></tr><tr><td>Irreflexive</td><td style="text-align:right">${yn(d.irreflexive)}</td></tr></table></div>
+      <div class="card"><h3><span class="tag">Steps 3–4</span> Coloring &amp; logic</h3><table>
+        <tr><td>Welsh–Powell colours</td><td style="text-align:right"><b>${d.graph.greedyCount}</b></td></tr>
+        <tr><td>Minimum slots χ(G)</td><td style="text-align:right"><b>${d.graph.chi ?? d.slots.length}</b></td></tr>
+        <tr><td colspan="2" class="val" style="font-size:12.5px">∀x,y : conflict(x,y) → slot(x) ≠ slot(y)</td></tr>
+        <tr><td>Proposition is true</td><td style="text-align:right">${yn(d.verified)}</td></tr></table></div>
+    </div>`;
+}
+
+// ---------- start ----------
+$("cIn").value = DEMOS.sched.cIn;
+runSets(); runLogic(); runRel(); runGraph(); runSched();
+const start = location.hash.slice(1); if (["sets","logic","rel","graph","sched"].includes(start)) go(start);
+</script>
+</body>
+</html>
