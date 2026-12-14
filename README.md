@@ -28,7 +28,7 @@ fifth module, the **Smart Exam Scheduler**, uses all four together to build an e
 
 ```bash
 # 1. Download the project (green "Code" button → Download ZIP) and unzip it, or:
-git clone https://github.com/<your-username>/DiscreteLab.git
+git clone https://github.com/a7med-97/DiscreteLab.git
 cd DiscreteLab
 
 # 2. Start the graphical interface
