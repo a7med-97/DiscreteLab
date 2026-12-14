@@ -6,6 +6,8 @@ DiscreteLab is a Python program with a graphical interface that applies the main
 Four modules show **Set Operations**, **Boolean Logic**, **Relations** and **Graph Coloring** step by step, and a
 fifth module, the **Smart Exam Scheduler**, uses all four together to build an exam timetable with no clashes.
 
+### ▶ Live demo (opens on any phone or computer): **https://a7med-97.github.io/DiscreteLab/**
+
 ![Home](docs/screenshots/01_home.png)
 
 ---
@@ -41,6 +43,14 @@ The browser opens DiscreteLab automatically. If it does not, open the link print
 - **Windows:** you can also double-click `run_windows.bat`.
 - **macOS / Linux:** run `python3 app.py` or `sh run_mac_linux.sh`.
 - **Console version:** `python main.py` runs the same five modules in the terminal.
+
+### Open it on a phone
+
+- **Online (no laptop needed):** open **https://a7med-97.github.io/DiscreteLab/** on the phone. This online version
+  runs the same algorithms in the browser (`web/engine.js`).
+- **From the laptop on the same Wi-Fi:** run `python app.py --lan`, then open the `http://192.168.x.x:8000/` link it
+  prints on the phone. Here every calculation is done by the Python modules. If Windows asks, allow access on
+  private networks.
 
 ---
 
@@ -92,6 +102,8 @@ Demo result: **6 courses fit in 3 exam slots instead of 6, with no student havin
 DiscreteLab/
 ├── app.py               # Graphical interface: local web server + API (Ahmed – leader)
 ├── web/index.html       # Interface design (HTML, CSS, JavaScript)
+├── web/engine.js        # Same algorithms in JavaScript for the online / phone version
+├── index.html           # Opens web/ on GitHub Pages
 ├── main.py              # Console version with a text menu
 ├── sets_module.py       # 1. Set Operations      (Mohanad)
 ├── logic_module.py      # 2. Boolean Logic       (Eslam)
@@ -106,7 +118,9 @@ DiscreteLab/
 
 **How the interface works:** `app.py` starts a small web server on your own computer (`127.0.0.1`, nothing goes
 to the internet). The page sends your input to Python, the team's modules compute the answer, and the page draws
-the result (tables, Venn diagram, coloured graph, timetable).
+the result (tables, Venn diagram, coloured graph, timetable). When there is no Python server (GitHub Pages, phone),
+the page uses `web/engine.js`, which implements the same algorithms and gives the same results. The sidebar shows
+which engine is running.
 
 ---
 

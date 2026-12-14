@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DiscreteLab">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>DiscreteLab – Discrete Structures Toolkit</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E0B42A'/%3E%3Ctext x='16' y='21' font-size='11' font-weight='800' text-anchor='middle' fill='%230B2545' font-family='Arial'%3EHUE%3C/text%3E%3C/svg%3E">
 <style>
@@ -116,7 +123,25 @@ svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
 .step-row .s small{display:block;color:var(--muted);margin-top:3px}
 .step-row .s .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:var(--navy);color:var(--gold);font-size:12px;font-weight:700;margin-right:6px}
 @media (max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
-@media (max-width:860px){.app{grid-template-columns:1fr}aside{position:static;height:auto}.g2,.g3,.g4{grid-template-columns:1fr}main{padding:18px}}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{position:sticky;top:0;z-index:5;height:auto;padding:10px 12px;box-shadow:0 4px 14px rgba(0,0,0,.18);min-width:0;max-width:100vw}
+  .app>*{min-width:0}
+  table{font-size:13px}
+  .brand{padding:0 2px 8px;border:none}.brand .logo{width:34px;height:34px;font-size:12px}
+  nav{flex-direction:row;overflow-x:auto;margin-top:4px;gap:6px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{white-space:nowrap;padding:8px 10px;font-size:13.5px}
+  .side-foot{display:none}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .grid[style*="grid-template-columns"]{grid-template-columns:1fr !important}
+  main{padding:14px}
+  .top{flex-direction:column;align-items:flex-start}.top h1{font-size:22px}
+  .hero{flex-direction:column;align-items:flex-start;padding:20px}.hero h2{font-size:24px}.hero .badge{display:none}
+  .card{padding:14px;overflow-x:auto}
+  .stat .n{font-size:22px}
+  input,textarea{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -131,7 +156,7 @@ svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
     <button data-p="graph"><span class="num">4</span>Graph Coloring</button>
     <button data-p="sched"><span class="num">5</span>Exam Scheduler</button>
   </nav>
-  <div class="side-foot">Horus University – Egypt<br>Faculty of Artificial Intelligence<br>Team Leader: <b>Ahmed Abdelbaky</b></div>
+  <div class="side-foot">Horus University – Egypt<br>Faculty of Artificial Intelligence<br>Team Leader: <b>Ahmed Abdelbaky</b><br><span id="engine" style="display:inline-block;margin-top:8px;color:#D3DDEC">Engine: …</span></div>
 </aside>
 
 <main>
@@ -250,6 +275,7 @@ svg text{font-family:"Segoe UI",system-ui,Arial,sans-serif}
 </main>
 </div>
 
+<script src="engine.js"></script>
 <script>
 const PALETTE = ["#D64545","#1E9E6A","#2F6FD6","#E0B42A","#EE7A2F","#8A55D6","#E064A8","#8B5E3C","#7A869A","#1FB5C9","#5E6B7F","#222B3A"];
 const DEMOS = {
@@ -280,15 +306,26 @@ function go(p){
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.p));
 document.querySelectorAll("[data-go]").forEach(c => c.onclick = () => go(c.dataset.go));
 
+// Python engine when app.py is running; browser engine (engine.js) on GitHub Pages / phone / file://
+let MODE = location.protocol === "file:" || location.hostname.endsWith("github.io") ? "browser" : "auto";
+function setEngine(m){ MODE = m; const e = $("engine"); if (e) e.innerHTML = m === "python" ? "Engine: <b>Python</b> (app.py)" : "Engine: <b>Browser</b> (online version)"; }
 async function api(path, body, errId){
   const box = $(errId); box.style.display = "none";
   try{
-    const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || "Error");
-    return j;
+    if (MODE !== "browser"){
+      let r = null;
+      try { r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); } catch(_) { r = null; }
+      const isJson = r && (r.headers.get("Content-Type") || "").includes("application/json");
+      if (isJson){
+        const j = await r.json(); if (MODE !== "python") setEngine("python");
+        if (!r.ok) throw new Error(j.error || "Error");
+        return j;
+      }
+      setEngine("browser");                       // no Python server: switch to the browser engine
+    }
+    return window.DiscreteEngine[path](body);
   }catch(e){
-    box.textContent = "⚠ " + (e.message === "Failed to fetch" ? "Cannot reach DiscreteLab. Is app.py still running?" : e.message);
+    box.textContent = "⚠ " + (e.message || "Invalid input");
     box.style.display = "block"; return null;
   }
 }
@@ -442,7 +479,10 @@ async function runSched(){
 
 // ---------- start ----------
 $("cIn").value = DEMOS.sched.cIn;
+setEngine(MODE === "browser" ? "browser" : "python");
 runSets(); runLogic(); runRel(); runGraph(); runSched();
+// installable app (PWA): only on the online version, so the laptop version is never cached
+if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("sw.js").catch(()=>{});
 const start = location.hash.slice(1); if (["sets","logic","rel","graph","sched"].includes(start)) go(start);
 </script>
 </body>

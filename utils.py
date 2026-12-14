@@ -72,17 +72,24 @@ def parse_set(text):
 
 
 def parse_pairs(text):
-    """'(1,2) (2,3)' or '1-2, 2-3' -> [(1, 2), (2, 3)]"""
-    pairs = []
+    """'(1,2) (2,3)', '(1, 2)', '1-2, 2-3' or '1-2,2-3' -> [(1, 2), (2, 3)]"""
+    import re
+    text = re.sub(r"\(\s*([^(),\s]+)\s*,\s*([^(),\s]+)\s*\)", r" \1,\2 ", str(text))
     cleaned = text.replace("(", " ").replace(")", " ").replace(";", " ")
+    tokens = []
     for token in cleaned.split():
         token = token.strip(",")
-        if not token:
-            continue
-        sep = "-" if "-" in token else ","
-        a, b = token.split(sep)
-        conv = lambda x: int(x) if x.strip().lstrip("-").isdigit() else x.strip()
-        pairs.append((conv(a), conv(b)))
+        if "-" in token and "," in token:          # 1-2,2-3 written without spaces
+            tokens += [t for t in token.split(",") if t]
+        elif token:
+            tokens.append(token)
+    conv = lambda x: int(x) if x.strip().lstrip("-").isdigit() else x.strip()
+    pairs = []
+    for token in tokens:
+        parts = token.split("-" if "-" in token else ",")
+        if len(parts) != 2 or not parts[0] or not parts[1]:
+            raise ValueError(f"Invalid input: cannot read the pair '{token}'")
+        pairs.append((conv(parts[0]), conv(parts[1])))
     return pairs
 
 

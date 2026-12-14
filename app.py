@@ -6,6 +6,7 @@ DiscreteLab window in your browser. Every calculation is done in Python by the
 team's modules: sets_module, logic_module, relations_module, graph_module, scheduler.
 
 Run:   python app.py          (then the browser opens automatically)
+       python app.py --lan    (also open it from a phone on the same Wi-Fi)
 Stop:  press Ctrl + C in the terminal
 """
 import json
@@ -250,13 +251,29 @@ def free_port(start=8000):
     raise RuntimeError("No free port found")
 
 
+def lan_ip():
+    """IP address of this computer on the local Wi-Fi network (no data is sent)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("10.255.255.255", 1))
+            return s.getsockname()[0]
+    except OSError:
+        return None
+
+
 def main():
+    lan = "--lan" in sys.argv
     port = free_port()
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), Handler)
     url = f"http://127.0.0.1:{port}/"
     print("=" * 56)
     print("  DiscreteLab is running")
     print(f"  Open this link if the browser did not open:  {url}")
+    if lan:
+        ip = lan_ip()
+        if ip:
+            print(f"  On your phone (same Wi-Fi) open:  http://{ip}:{port}/")
+        print("  If Windows asks, allow access on Private networks.")
     print("  Press Ctrl + C here to stop the program.")
     print("=" * 56)
     if "--no-browser" not in sys.argv:
